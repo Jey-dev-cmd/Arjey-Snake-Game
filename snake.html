@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Snake Game - Arjey Jamolin</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: 
+        linear-gradient(#0b3d0b 25%, #145214 25%, #145214 50%, #0b3d0b 50%, #0b3d0b 75%, #145214 75%, #145214 100%);
+      background-size: 64px 64px;
+      font-family: 'Press Start 2P', cursive;
+      color: white;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px black;
+    }
+
+    canvas {
+      border: 4px solid #fff;
+      background-color: rgba(0,0,0,0.6);
+    }
+
+    /* Control buttons for mobile */
+    .controls {
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: 60px 60px 60px;
+      grid-template-rows: 60px 60px 60px;
+      gap: 5px;
+      justify-content: center;
+    }
+
+    .btn {
+      background: #145214;
+      color: white;
+      font-size: 18px;
+      border: 2px solid #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn:active {
+      background: #0b3d0b;
+    }
+
+    /* Positioning arrows */
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 3; }
+  </style>
+</head>
+<body>
+  <h1>Snake Game by Arjey Jamolin</h1>
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+  <!-- Mobile Controls -->
+  <div class="controls">
+    <div class="btn up">▲</div>
+    <div class="btn left">◀</div>
+    <div class="btn right">▶</div>
+    <div class="btn down">▼</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const box = 20;
+    let snake = [{x: 9 * box, y: 10 * box}];
+    let direction;
+    let food = {
+      x: Math.floor(Math.random() * 19 + 1) * box,
+      y: Math.floor(Math.random() * 19 + 1) * box
+    };
+
+    // Keyboard controls
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
+      if (event.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
+      if (event.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
+      if (event.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
+    });
+
+    // Mobile button controls
+    document.querySelector(".up").addEventListener("click", () => {
+      if (direction !== "DOWN") direction = "UP";
+    });
+    document.querySelector(".down").addEventListener("click", () => {
+      if (direction !== "UP") direction = "DOWN";
+    });
+    document.querySelector(".left").addEventListener("click", () => {
+      if (direction !== "RIGHT") direction = "LEFT";
+    });
+    document.querySelector(".right").addEventListener("click", () => {
+      if (direction !== "LEFT") direction = "RIGHT";
+    });
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw snake
+      for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = i === 0 ? "lime" : "green";
+        ctx.fillRect(snake[i].x, snake[i].y, box, box);
+        ctx.strokeStyle = "black";
+        ctx.strokeRect(snake[i].x, snake[i].y, box, box);
+      }
+
+      // Draw food
+      ctx.fillStyle = "red";
+      ctx.fillRect(food.x, food.y, box, box);
+
+      // Snake movement
+      let snakeX = snake[0].x;
+      let snakeY = snake[0].y;
+
+      if (direction === "LEFT") snakeX -= box;
+      if (direction === "UP") snakeY -= box;
+      if (direction === "RIGHT") snakeX += box;
+      if (direction === "DOWN") snakeY += box;
+
+      // Eat food
+      if (snakeX === food.x && snakeY === food.y) {
+        food = {
+          x: Math.floor(Math.random() * 19 + 1) * box,
+          y: Math.floor(Math.random() * 19 + 1) * box
+        };
+      } else {
+        snake.pop();
+      }
+
+      // Add new head
+      const newHead = {x: snakeX, y: snakeY};
+
+      // Game over conditions
+      if (
+        snakeX < 0 || snakeY < 0 ||
+        snakeX >= canvas.width || snakeY >= canvas.height ||
+        snake.some(segment => segment.x === newHead.x && segment.y === newHead.y)
+      ) {
+        clearInterval(game);
+        alert("Game Over, Arjey!");
+      }
+
+      snake.unshift(newHead);
+    }
+
+    const game = setInterval(draw, 100);
+  </script>
+</body>
+</html>
